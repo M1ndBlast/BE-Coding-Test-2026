@@ -20,7 +20,23 @@ def write_csv(standings: list[TeamStanding], dest: TextIO) -> None:
         standings: Ordered standings list, position 1 first.
         dest:      Any writable text stream (open file, sys.stdout, StringIO).
     """
-    raise NotImplementedError
+    writer = csv.writer(dest)
+    writer.writerow(HEADERS)
+    for position, standing in enumerate(standings, start=1):
+        writer.writerow(
+            [
+                position,
+                standing.team,
+                standing.played,
+                standing.won,
+                standing.drawn,
+                standing.lost,
+                standing.goals_for,
+                standing.goals_against,
+                format_goal_average(standing.goal_average),
+                standing.points,
+            ]
+        )
 
 
 def format_goal_average(ga: float) -> str:
@@ -32,4 +48,6 @@ def format_goal_average(ga: float) -> str:
     Returns:
         ``'inf'`` for infinity, otherwise a string with 3 decimal places.
     """
-    raise NotImplementedError
+    if ga == float("inf"):
+        return "inf"
+    return f"{ga:.3f}"
