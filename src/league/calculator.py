@@ -20,7 +20,7 @@ def calculate_standings(matches: list[MatchResult]) -> list[TeamStanding]:
         Ordered list of TeamStanding, highest-ranked team first.
         Returns an empty list if *matches* is empty.
     """
-    raise NotImplementedError
+    return sorted(_accumulate(matches).values(), key=_sort_key)
 
 
 # ---------------------------------------------------------------------------
@@ -29,7 +29,31 @@ def calculate_standings(matches: list[MatchResult]) -> list[TeamStanding]:
 
 def _accumulate(matches: list[MatchResult]) -> dict[str, TeamStanding]:
     """Build a {team_name: TeamStanding} mapping from raw results."""
-    raise NotImplementedError
+    standings: dict[str, TeamStanding] = {}
+
+    for match in matches:
+        home = standings.setdefault(match.home_team, TeamStanding(team=match.home_team))
+        away = standings.setdefault(match.away_team, TeamStanding(team=match.away_team))
+
+        home.played += 1
+        away.played += 1
+
+        home.goals_for += match.home_goals
+        home.goals_against += match.away_goals
+        away.goals_for += match.away_goals
+        away.goals_against += match.home_goals
+
+        if match.home_goals > match.away_goals:
+            home.won += 1
+            away.lost += 1
+        elif match.home_goals < match.away_goals:
+            away.won += 1
+            home.lost += 1
+        else:
+            home.drawn += 1
+            away.drawn += 1
+
+    return standings
 
 
 def _sort_key(standing: TeamStanding) -> tuple:
@@ -38,4 +62,9 @@ def _sort_key(standing: TeamStanding) -> tuple:
     Python's sort is ascending, so numeric fields that rank higher when
     *larger* are negated.
     """
-    raise NotImplementedError
+    return (
+        -standing.points,
+        -standing.goal_average,
+        -standing.goals_for,
+        standing.team,
+    )
