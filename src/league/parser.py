@@ -34,10 +34,19 @@ def parse_csv(source: TextIO) -> list[MatchResult]:
 
     results: list[MatchResult] = []
     for row_number, row in enumerate(reader, start=2):
-        home_team = (row["home_team"] or "").strip()
-        away_team = (row["away_team"] or "").strip()
-        if not home_team or not away_team:
+        raw_home_team = row["home_team"] or ""
+        raw_away_team = row["away_team"] or ""
+
+        if not raw_home_team.strip() or not raw_away_team.strip():
             raise ValueError(f"Blank team name on row {row_number}")
+
+        home_team = raw_home_team
+        away_team = raw_away_team
+
+        if home_team == away_team:
+            raise ValueError(
+                f"home and away team are the same on row {row_number}: {home_team!r} (same team)"
+            )
 
         home_goals = _parse_goals(row["home_goals"], "home_goals", row_number)
         away_goals = _parse_goals(row["away_goals"], "away_goals", row_number)
