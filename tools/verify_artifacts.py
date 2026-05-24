@@ -119,24 +119,24 @@ def has_real_content(path: Path) -> bool:
 def describe_status(path: Path, must_have_real_content: bool) -> tuple[str, str | None]:
     """Return display status and optional issue message for one required path."""
     if not path.exists():
-        return "✗ MISSING ", "Missing"
+        return "[MISSING]", "Missing"
 
     if must_have_real_content and not has_real_content(path):
         if path.is_dir():
-            return "⚠ EMPTY   ", "Missing real content"
+            return "[EMPTY]  ", "Missing real content"
         if path.is_file() and is_placeholder_file(path):
-            return "⚠ DRAFT   ", "Placeholder not filled"
-        return "⚠ EMPTY   ", "Empty or invalid"
+            return "[DRAFT]  ", "Placeholder not filled"
+        return "[EMPTY]  ", "Empty or invalid"
 
     if path.is_file() and is_placeholder_file(path):
-        return "⚠ DRAFT   ", "Placeholder not filled"
+        return "[DRAFT]  ", "Placeholder not filled"
 
-    return "✓ OK      ", None
+    return "[OK]     ", None
 
 
 def main() -> int:
     print("=" * 68)
-    print("  AI Collaboration Artifacts — Submission Checklist")
+    print("  AI Collaboration Artifacts - Submission Checklist")
     print("=" * 68)
     print(f"Project root: {PROJECT_ROOT}")
     print()
@@ -163,19 +163,19 @@ def main() -> int:
     if warnings:
         print("Warnings:")
         for warning in warnings:
-            print(f"  • {warning}")
+            print(f"  * {warning}")
         print()
 
     if issues:
-        print(f"INCOMPLETE — {len(issues)} issue(s) found:")
+        print(f"INCOMPLETE - {len(issues)} issue(s) found:")
         for issue in issues:
-            print(f"  • {issue}")
+            print(f"  * {issue}")
         print()
         print("Fix the above, then re-run:")
         print("  python tools/verify_artifacts.py")
         return 1
 
-    print("All required artifacts contain real content. Submission checklist passed ✓")
+    print("All required artifacts contain real content. Submission checklist passed.")
     return 0
 
 
