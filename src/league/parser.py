@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import csv
-import sys
 from typing import TextIO
 
 from .models import MatchResult
@@ -26,7 +25,32 @@ def parse_csv(source: TextIO) -> list[MatchResult]:
         ValueError: If required columns are missing, goal values are not
                     non-negative integers, or a team name is blank.
     """
-    raise NotImplementedError
+    reader = csv.DictReader(source)
+    fieldnames = set(reader.fieldnames or [])
+    missing_columns = REQUIRED_COLUMNS - fieldnames
+    if missing_columns:
+        missing = ", ".join(sorted(missing_columns))
+        raise ValueError(f"Missing required column(s): {missing}")
+
+    results: list[MatchResult] = []
+    for row_number, row in enumerate(reader, start=2):
+        home_team = (row["home_team"] or "").strip()
+        away_team = (row["away_team"] or "").strip()
+        if not home_team or not away_team:
+            raise ValueError(f"Blank team name on row {row_number}")
+
+        home_goals = _parse_goals(row["home_goals"], "home_goals", row_number)
+        away_goals = _parse_goals(row["away_goals"], "away_goals", row_number)
+        results.append(
+            MatchResult(
+                home_team=home_team,
+                away_team=away_team,
+                home_goals=home_goals,
+                away_goals=away_goals,
+            )
+        )
+
+    return results
 
 
 def parse_file(path: str) -> list[MatchResult]:
@@ -42,4 +66,16 @@ def parse_file(path: str) -> list[MatchResult]:
         FileNotFoundError: If the path does not exist.
         ValueError: Propagated from parse_csv on bad data.
     """
-    raise NotImplementedError
+    with open(path, newline="", encoding="utf-8") as source:
+        return parse_csv(source)
+
+
+def _parse_goals(value: str | None, column: str, row_number: int) -> int:
+    try:
+        goals = int(value or "")
+    except ValueError as exc:
+        raise ValueError(f"Invalid {column} on row {row_number}: {value!r}") from exc
+
+    if goals < 0:
+        raise ValueError(f"Invalid {column} on row {row_number}: goals cannot be negative")
+    return goals
