@@ -80,6 +80,27 @@ class TestParseCsvInvalid:
         with pytest.raises(ValueError):
             parse_csv(io.StringIO(csv))
 
+    def test_same_home_and_away_team_raises_value_error(self):
+        csv = "home_team,away_team,home_goals,away_goals\nTeam A,Team A,1,0\n"
+        with pytest.raises(ValueError, match="same team"):
+            parse_csv(io.StringIO(csv))
+
+    def test_csv_with_no_header_raises_value_error(self):
+        """A file with no header must fail with a clear message, not silently."""
+        csv = "Team A,Team B,2,1\n"
+        with pytest.raises(ValueError, match="Missing required column"):
+            parse_csv(io.StringIO(csv))
+
+    def test_empty_home_team_field_raises_value_error(self):
+        csv = "home_team,away_team,home_goals,away_goals\n\"\",Team B,1,0\n"
+        with pytest.raises(ValueError, match="[Bb]lank team"):
+            parse_csv(io.StringIO(csv))
+
+    def test_empty_away_team_field_raises_value_error(self):
+        csv = "home_team,away_team,home_goals,away_goals\nTeam A,\"\",1,0\n"
+        with pytest.raises(ValueError, match="[Bb]lank team"):
+            parse_csv(io.StringIO(csv))
+
     def test_float_goals_raises_value_error(self):
         csv = "home_team,away_team,home_goals,away_goals\nTeam A,Team B,1.5,0\n"
         with pytest.raises(ValueError):
@@ -100,3 +121,15 @@ class TestParseFile:
     def test_missing_file_raises_file_not_found(self, tmp_path):
         with pytest.raises(FileNotFoundError):
             parse_file(str(tmp_path / "nonexistent.csv"))
+
+
+class TestIntegrationPlayed:
+    def test_all_teams_have_ten_matches_played(self):
+        """Every team in the 1974/75 dataset must have played exactly 10 matches."""
+        from pathlib import Path
+        from league.calculator import calculate_standings
+        fixture = Path(__file__).parent.parent / "data" / "input" / "results_week1_10.csv"
+        matches = parse_file(str(fixture))
+        standings = calculate_standings(matches)
+        for s in standings:
+            assert s.played == 10, f"{s.team} has played={s.played}, expected 10"
