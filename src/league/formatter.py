@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import math
 from typing import TextIO
 
 from .models import TeamStanding
@@ -48,6 +49,6 @@ def format_goal_average(ga: float) -> str:
     Returns:
         ``'inf'`` for infinity, otherwise a string with 3 decimal places.
     """
-    if ga == float("inf"):
+    if math.isinf(ga):
         return "inf"
     return f"{ga:.3f}"
