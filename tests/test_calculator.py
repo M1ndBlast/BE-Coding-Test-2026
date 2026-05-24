@@ -94,11 +94,6 @@ class TestRanking:
     def test_goal_average_breaks_points_tie(self):
         """Team with better GA (GF/GA ratio) should rank higher on equal points."""
         matches = [
-            match("A", "C", 3, 1),  # A: 3F 1A → GA 3.000, 2pts
-            match("B", "C", 1, 0),  # B: 1F 0A → GA inf,   2pts — actually inf ranks above 3.0
-        ]
-        # Let's use a cleaner example: same points, different finite GA
-        matches = [
             match("A", "X", 4, 1),  # A: 4F, 1A, GA=4.0, 2pts
             match("B", "X", 2, 1),  # B: 2F, 1A, GA=2.0, 2pts
         ]
@@ -122,11 +117,6 @@ class TestRanking:
         assert positions["B"] < positions["A"]
 
     def test_goals_for_breaks_ga_tie(self):
-        # Both teams: 2pts, GA=1.0 (equal), but different GF
-        matches = [
-            match("A", "X", 3, 3),  # A: 3F 3A → GA=1.0, 2pts  ← wait, 3-3 is a draw (1pt)
-        ]
-        # Rework: A wins 2-2... no. Use wins with equal GA.
         # A: 2F 1A (GA=2.0, 2pts)  B: 4F 2A (GA=2.0, 2pts) → B ranks first on GF
         matches = [
             match("A", "X", 2, 1),
