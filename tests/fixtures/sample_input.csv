@@ -1,0 +1,7 @@
+home_team,away_team,home_goals,away_goals
+Team A,Team B,2,1
+Team C,Team D,0,0
+Team B,Team C,1,1
+Team D,Team A,0,3
+Team A,Team C,1,0
+Team B,Team D,2,0
