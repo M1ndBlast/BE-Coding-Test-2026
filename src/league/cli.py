@@ -17,7 +17,13 @@ def build_parser() -> argparse.ArgumentParser:
         File mode   — ``--input FILE --output FILE``
         Stream mode — reads stdin, writes stdout (default when no flags given)
     """
-    raise NotImplementedError
+    p = argparse.ArgumentParser(
+        prog="league",
+        description="Calculate football league standings from match results.",
+    )
+    p.add_argument("--input", metavar="FILE", help="Input CSV file (default: stdin)")
+    p.add_argument("--output", metavar="FILE", help="Output CSV file (default: stdout)")
+    return p
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -29,7 +35,26 @@ def main(argv: list[str] | None = None) -> int:
     Returns:
         Exit code — 0 on success, non-zero on error.
     """
-    raise NotImplementedError
+    args = build_parser().parse_args(argv)
+
+    try:
+        matches = parse_file(args.input) if args.input else parse_csv(sys.stdin)
+        standings = calculate_standings(matches)
+
+        if args.output:
+            with open(args.output, "w", newline="", encoding="utf-8") as f:
+                write_csv(standings, f)
+        else:
+            write_csv(standings, sys.stdout)
+
+        return 0
+
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":  # pragma: no cover
